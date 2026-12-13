@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Elanu Karakus</title>
+<meta name="description" content="Elanu Karakus: CS undergrad at Stanford. Projects: deskpet, tellable, Pupper Tic-Tac-Toe, Planet Centinela, mcpbench, chatlab.">
+<meta property="og:title" content="Elanu Karakus">
+<meta property="og:description" content="CS undergrad at Stanford. Try the terminal.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9C%A6%3C/text%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --desk-a: #ffc2dc; --desk-m1: #ffe6f0; --desk-m2: #e4f3ff; --desk-b: #bfe3ff; --desk-line: rgba(255,255,255,.6);
+    --holo: linear-gradient(100deg, #f2a7c3 0%, #f6c7a6 18%, #f5e6a8 34%, #b5e3cf 52%, #a8dcea 70%, #a9c8ee 86%, #f2a7c3 100%);
+    --duo: linear-gradient(100deg, #f2a7c3, #f6e3ec, #a9cbe8);
+    --duo-a: #f2a7c3; --duo-m: #f6e3ec; --duo-b: #a9cbe8;
+    --screen: #16171b; --panel: #1e2026; --fg: #f1eff2; --dim: #8b92a1;
+    --acc: #9cc7e6; --grn: #9bf5c8; --mag: #f2a7c3; --amb: #ffc48a; --red: #ff7a90;
+    --line: #2f3646; --sel: #2d4a73;
+    color-scheme: light dark;
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --desk-a: #d99bb8; --desk-m1: #ecd0dd; --desk-m2: #cfe2f2; --desk-b: #8fb8dd; --desk-line: rgba(255,255,255,.35); }
+  }
+  :root[data-theme="dark"] { --desk-a: #d99bb8; --desk-m1: #ecd0dd; --desk-m2: #cfe2f2; --desk-b: #8fb8dd; --desk-line: rgba(255,255,255,.35); }
+
+  /* themes picked with the `theme` command */
+  :root[data-skin="pearl"] {
+    --duo: linear-gradient(100deg, #c2347f, #8a8f9c, #1f78c8);
+    --duo-a: #c2347f; --duo-m: #8a8f9c; --duo-b: #1f78c8;
+    --screen: #f7f5f6; --panel: #ece9ec; --fg: #2a2d36; --dim: #6a6f7c;
+    --acc: #0a7ea4; --grn: #0b8a5c; --mag: #c2347f; --amb: #a8570a; --red: #c0233f;
+    --line: #d8d9e0; --sel: #d6e8f7;
+  }
+  :root[data-skin="neon"] {
+    --screen: #0b0c10; --panel: #0f1116; --fg: #eceaee; --dim: #7b8396;
+    --acc: #5ff0ff; --grn: #7dffb2; --mag: #ff5fb8; --amb: #ffd36b; --red: #ff6b88;
+    --line: #232a38; --sel: #1f3b57; --desk-a: #2a0f1d; --desk-m1: #16131a; --desk-m2: #0e1520; --desk-b: #0b1a2b; --desk-line: rgba(255,255,255,.05);
+  }
+
+  *, *::before, *::after { box-sizing: inherit; }
+  html {
+    min-height: 100%;
+    background-color: var(--desk-b);
+    background-image:
+      linear-gradient(var(--desk-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--desk-line) 1px, transparent 1px),
+      linear-gradient(155deg, var(--desk-a) 0%, var(--desk-m1) 38%, var(--desk-m2) 62%, var(--desk-b) 100%);
+    background-size: 28px 28px, 28px 28px, 100% 100%;
+    background-attachment: fixed;
+  }
+  html, body { margin: 0; }
+  body {
+    color: var(--fg);
+    font-family: "Space Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 15px; line-height: 1.65; padding: 10px;
+    min-height: 100vh;
+    min-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    display: flex; align-items: center;
+    -webkit-text-size-adjust: 100%;
+  }
+  ::selection { background: var(--sel); }
+  a { color: var(--acc); text-underline-offset: 3px; }
+  a:hover { color: var(--mag); }
+  a:focus-visible, button:focus-visible, #in:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; border-radius: 3px; }
+
+  .stage { position: relative; width: 100%; max-width: 920px; margin: 0 auto; }
+  .window {
+    position: relative; z-index: 1; display: flex; flex-direction: column;
+    height: calc(100vh - 20px);
+    height: calc(100dvh - 20px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    border: 2px solid transparent; border-radius: 18px; overflow: hidden;
+    background: linear-gradient(var(--screen), var(--screen)) padding-box, var(--holo) border-box;
+  }
+  @media (min-width: 900px) {
+    body { padding: 40px 24px; }
+    .window { height: min(800px, calc(100vh - 80px)); height: min(800px, calc(100dvh - 80px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))); }
+  }
+
+  .bar {
+    display: flex; align-items: center; gap: 10px; padding: 9px 14px;
+    background: var(--panel); border-bottom: 1px solid var(--line); color: var(--dim); font-size: .8em;
+  }
+  .spark { color: var(--mag); }
+  .bar .title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .barcode {
+    flex: none; width: 58px; height: 14px;
+    background: repeating-linear-gradient(90deg, var(--mag) 0 2px, transparent 2px 4px, var(--acc) 4px 5px, transparent 5px 8px, #a9c8ee 8px 11px, transparent 11px 13px, var(--grn) 13px 14px, transparent 14px 17px);
+  }
+
+  .screen {
+    flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+    padding: 16px 16px 24px; cursor: text;
+    scrollbar-width: thin; scrollbar-color: var(--line) transparent;
+  }
+  .chips { flex: none; }
+  .ln { white-space: pre-wrap; word-break: break-word; min-height: 1.65em; }
+  .ln.block { margin: 4px 0 10px; }
+  .ln.hero { white-space: normal; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin: 2px 0 14px; }
+  .braille { flex: none; display: block; width: min(330px, calc(100vw - 84px)); height: auto; }
+  .hero-text { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; flex: 1 1 16ch; }
+  .hero-text.nf { align-items: stretch; }
+  .ln.proj { margin-bottom: 12px; }
+  .ln.bul { padding-left: 2ch; text-indent: -2ch; margin-bottom: 4px; }
+  .ln.sec { margin: 14px 0 4px; }
+  .psum { display: block; padding-left: 3ch; color: var(--dim); }
+  .ps { color: var(--grn); font-weight: 700; }
+  .cwd { color: var(--acc); }
+  .dim { color: var(--dim); } .acc { color: var(--acc); } .grn { color: var(--grn); }
+  .mag { color: var(--mag); } .amb { color: var(--amb); } .red { color: var(--red); }
+  .b { font-weight: 700; }
+  .kv { display: grid; grid-template-columns: 9ch 1fr; column-gap: 12px; margin-bottom: 4px; }
+  .kv > span:first-child { color: var(--mag); }
+  .sub { display: block; color: var(--dim); }
+
+  .inputrow { display: flex; align-items: baseline; }
+  .inputrow .prompt { white-space: pre; flex: none; }
+  #in {
+    flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; padding: 0; margin: 0;
+    color: var(--fg); font: inherit; caret-color: var(--mag); caret-shape: block;
+  }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 16px 16px; border-top: 1px dashed var(--line); }
+  .chips button {
+    font: inherit; font-size: .85em; color: var(--acc); background: transparent;
+    border: 1px solid var(--line); border-radius: 999px; padding: 3px 12px; cursor: pointer;
+  }
+  .chips button:hover { background: var(--panel); border-color: var(--mag); color: var(--mag); }
+  .chips .hint { color: var(--dim); font-size: .8em; width: 100%; }
+
+  .lnk {
+    background: none; border: 0; padding: 0; font: inherit; font-weight: 700; color: var(--fg);
+    cursor: pointer; text-decoration: underline dotted var(--mag); text-underline-offset: 4px;
+  }
+  .lnk:hover { color: var(--mag); }
+
+  /* pop-out project windows */
+  .win {
+    position: fixed; z-index: 20; width: min(560px, calc(100vw - 24px)); max-height: min(78vh, 660px);
+    display: flex; flex-direction: column; color: var(--fg);
+    border: 2px solid transparent; border-radius: 14px; overflow: hidden;
+    background: linear-gradient(var(--screen), var(--screen)) padding-box, var(--holo) border-box;
+    box-shadow: 0 18px 44px rgba(0,0,0,.4);
+  }
+  .win .bar { cursor: grab; touch-action: none; user-select: none; }
+  .win .bar:active { cursor: grabbing; }
+  .win .x { font: inherit; background: none; border: 0; color: var(--dim); cursor: pointer; padding: 0 4px; }
+  .win .x:hover { color: var(--red); }
+  .wbody { padding: 14px 16px 18px; overflow-y: auto; min-height: 0; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+  @media (max-width: 699px) {
+    .win {
+      left: 10px !important; right: 10px; width: auto;
+      top: calc(env(safe-area-inset-top, 0px) + 56px) !important;
+      max-height: calc(100vh - 90px);
+      max-height: calc(100dvh - 80px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    }
+    .win .bar { cursor: default; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .win { animation: pop .16s ease-out both; }
+    @keyframes pop { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
+  }
+
+  /* each project window gets its own tint */
+  @supports (background: color-mix(in srgb, red 10%, blue)) {
+    .win {
+      --wbg: color-mix(in srgb, var(--tint, #a9cbe8) 16%, var(--screen));
+      --panel: color-mix(in srgb, var(--tint, #a9cbe8) 28%, var(--screen));
+      --line: color-mix(in srgb, var(--tint, #a9cbe8) 38%, var(--screen));
+      --dim: color-mix(in srgb, var(--fg) 66%, var(--wbg));
+      background: linear-gradient(var(--wbg), var(--wbg)) padding-box, var(--holo) border-box;
+    }
+  }
+
+  /* desk decorations, wide screens only */
+  .deco { display: none; }
+  @media (min-width: 1280px) {
+    .deco { display: block; position: absolute; pointer-events: none; }
+    .star { background: #fff; clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); }
+    .s1 { width: 36px; height: 36px; left: -96px; top: 70px; background: #ff9ec7; }
+    .s2 { width: 20px; height: 20px; left: -60px; top: 142px; background: #7ccaff; }
+    .s3 { width: 28px; height: 28px; right: -100px; bottom: 140px; background: #ff9ec7; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ln.boot { animation: appear .18s ease-out both; }
+    @keyframes appear { from { opacity: 0; transform: translateY(2px); } to { opacity: 1; transform: none; } }
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="deco star s1" aria-hidden="true"></div>
+  <div class="deco star s2" aria-hidden="true"></div>
+  <div class="deco star s3" aria-hidden="true"></div>
+
+  <div class="window">
+    <div class="bar">
+      <span class="spark" aria-hidden="true">✦</span>
+      <span class="title">elanu@portfolio: ~</span>
+      <span class="barcode" aria-hidden="true"></span>
+    </div>
+    <div class="screen" id="screen">
+      <div id="out" aria-live="polite"></div>
+      <label class="inputrow">
+        <span class="prompt"><span class="ps">elanu@portfolio</span><span class="dim">:</span><span class="cwd">~</span><span class="dim">$ </span></span>
+        <input id="in" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Terminal command input">
+      </label>
+    </div>
+    <div class="chips" id="chips">
+      <span class="hint">Type a command, press Tab to complete, ↑ for history. Or tap one:</span>
+      <button data-cmd="help">help</button>
+          <button data-cmd="projects">projects</button>
+      <button data-cmd="experience">experience</button>
+      <button data-cmd="skills">skills</button>
+      <button data-cmd="contact">contact</button>
+      <button data-cmd="theme">theme</button>
+    </div>
+  </div>
+</div>
+
+<noscript>
+  <style>.stage { display: none; } body { display: block; }</style>
+  <div style="max-width:640px;margin:24px auto;padding:20px 22px;background:#16171b;color:#f1eff2;border-radius:14px;line-height:1.65">
+    <h1 style="font-size:1.4em;margin:0 0 8px">Hey, I’m Elanu Karakus</h1>
+    <p style="margin:0 0 12px">CS undergrad at Stanford.</p>
+    <p style="margin:0 0 6px">Projects</p>
+    <ul style="margin:0 0 12px;padding-left:1.2em">
+      <li><a style="color:#9cc7e6" href="https://github.com/elnukk/deskpet">deskpet</a>: offline AI desk pet on an M5Stack Cardputer</li>
+      <li><a style="color:#9cc7e6" href="https://github.com/elnukk/pupper-tellable">tellable</a>: robot dog that carries family voices to an older relative</li>
+      <li><a style="color:#9cc7e6" href="https://elnukk.github.io/pupperttt/">Pupper Tic-Tac-Toe</a>: a quadruped that plays tic-tac-toe on paper</li>
+      <li><a style="color:#9cc7e6" href="https://planet-agent.vercel.app/">Planet Centinela</a>: satellite analysis for conservationists, no coding</li>
+      <li><a style="color:#9cc7e6" href="https://github.com/elnukk/mcpbench">mcpbench</a>: testing library for MCP servers</li>
+      <li><a style="color:#9cc7e6" href="https://www.chat2survey.com/">chatlab</a>: chatbot experiments inside Qualtrics</li>
+    </ul>
+    <p style="margin:0"><a style="color:#9cc7e6" href="mailto:elanu@stanford.edu">elanu@stanford.edu</a> · <a style="color:#9cc7e6" href="https://www.linkedin.com/in/elanu-karakus/">LinkedIn</a> · <a style="color:#9cc7e6" href="https://github.com/elnukk">GitHub</a></p>
+  </div>
+</noscript>
+
+<script>
+(function () {
+  var out = document.getElementById("out");
+  var input = document.getElementById("in");
+  var screen = document.getElementById("screen");
+  var root = document.documentElement;
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var history = [], hIdx = 0;
+
+  function esc(s) { return s.replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function print(html, cls) {
+    var d = document.createElement("div");
+    d.className = "ln " + (cls || "");
+    d.innerHTML = html;
+    out.appendChild(d);
+    toBottom();
+    return d;
+  }
+  function blank() { print("&nbsp;"); }
+  function toBottom() { screen.scrollTop = screen.scrollHeight; }
+  function kv(k, v) { return '<div class="kv"><span>' + k + "</span><span>" + v + "</span></div>"; }
+  function link(url) {
+    var label = "";
+    if (url.indexOf("|") > -1) { var sp = url.split("|"); label = sp[0]; url = sp[1]; }
+    var shown = label || url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+    return '<a href="' + url + '" target="_blank" rel="noopener noreferrer">' + shown + "</a>";
+  }
+
+  // portrait from my real terminal (braille art)
+  var BRAILLE = [
+    "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣀⣤⠶⢞⣟⣯⠶⣄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢠⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+    "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣠⢖⡛⠥⠒⠋⠉⠀⠈⢻⡫⣧⠀⠀⠀⠀⠀⠀⠀⢄⠀⠀⠀⢠⢄⠀⠀⠀⠇⠀⢀⠄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+    "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢸⣥⠋⠀⢠⢾⠿⠿⢿⢳⡀⢳⡽⣇⠀⠀⠀⠀⠀⢀⠈⠢⡄⠀⠼⠏⢧⡀⡼⢀⡔⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+    "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠘⡧⠇⠀⣏⡧⡴⢳⡄⣾⡇⠀⢣⡺⡆⠀⠀⠀⠀⠀⠈⠲⢌⠃⡟⠀⠪⠳⠥⡥⣤⣤⡦⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+    "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢹⣼⡀⠈⠙⠓⣋⡰⢙⡇⠀⠀⡧⢻⡄⠀⠀⢠⡶⣦⠶⠒⠘⣡⣦⣴⠢⡌⠁⡡⠔⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+    "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⢯⣜⣶⣯⠵⠖⠒⠋⠀⣠⠔⣩⡞⠃⠀⠀⠀⠉⠓⠦⣄⠐⢧⡘⠬⠟⣹⠆⡇⢀⠀⠐⠒⠂⠀⠀⠀⠀⠀⠀⠀⠀",
+    "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢠⢛⣸⠼⠃⠀⠀⠀⠀⠤⠤⠤⢘⡘⡇⠀⠻⣤⠿⠃⠀⠘⢇⠛⠛⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+    "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⡀⠀⠒⠁⡰⢀⣀⡤⠚⡖⠦⣤⣠⢊⡧⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+    "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⡯⠟⠉⠀⢡⠘⡀⠀⠉⠉⠛⠝⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+    "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⡐⠳⡠⣀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢸⠀⠑⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+    "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢠⡇⠀⠄⠊⡱⢄⠀⠀⠀⢠⠀⢠⠁⠀⠀⠀⠀⠀⢀⡀⢤⠀⡄⡀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣀⣤⡀⠀⠀⠀⠀⠀⠀⠀",
+    "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢸⠣⠀⠀⠀⠀⠊⠱⣄⠀⡼⠀⡈⠀⢀⣀⣴⠲⢉⠉⠀⠐⠀⡈⡇⠀⠀⠀⠀⢀⡠⢶⣚⠭⠚⠋⣁⡠⡶⢤⣄⣀⠀⠀",
+    "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢸⠀⠀⢰⣶⣄⠀⠀⣟⢷⡇⣠⣦⠚⠍⠂⠀⣤⣴⣶⢿⡄⠀⣈⠅⠀⠀⠀⠀⢹⡅⡏⠀⠀⡴⡫⠑⣩⣬⣑⡚⠼⡛⢶",
+    "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠸⣄⠀⣿⣿⣽⣷⣄⡟⠙⠁⠛⠁⠀⣠⣴⣿⢿⠻⣧⡿⠀⠨⡝⠀⠀⠀⠀⠀⢸⠆⡇⠀⢼⢏⠀⢞⡕⢒⠺⡏⡧⠘⢸",
+    "⠀⠀⠀⠀⠀⠀⡀⠀⠀⠀⠀⡄⠀⠀⢻⡯⠖⣏⠻⠷⣄⣀⣠⣴⠿⣟⠩⢦⠪⣞⡿⠁⠀⢰⠁⠀⠀⠀⠀⠀⢸⡇⡇⠀⠘⡊⡌⠶⣍⠽⠁⡇⡇⠈⣸",
+    "⠀⠀⠀⠀⠄⡀⠈⠀⠠⣀⠁⣷⣆⡀⢸⣿⣿⢷⣄⠜⠆⣉⠁⣴⣷⣿⠎⡄⣂⣿⠃⠀⠈⡞⠀⠀⠀⠀⠀⠀⠨⡇⢁⠀⠀⠱⡝⠠⠤⣤⣰⣼⠁⠧⡇",
+    "⠀⠀⠀⠀⠀⠀⠈⠐⠠⣀⡝⠧⣤⠁⢺⣿⣹⡾⠋⠷⣼⢤⠟⠒⢛⡾⡡⣵⣿⢃⣀⣤⣼⠤⠐⠀⠂⠀⠀⠀⠀⠸⣬⣓⠤⡄⣨⣛⣛⣉⢁⣀⠜⣸⠁",
+    "⠀⠀⠀⠀⢀⣠⢴⡲⠉⠀⠉⠳⢈⣠⣿⠓⠈⣇⠀⠀⠀⠀⠀⠀⣰⡇⡼⣽⠃⣋⣉⣭⡇⠠⠠⠄⠀⠀⠀⠀⠀⠀⠀⠉⠉⠙⠛⠲⠷⠾⠭⠶⠚⠁⠀",
+    "⠀⢀⣤⡶⠓⠉⠀⣀⣤⣶⣶⢿⡟⡯⣀⣣⣶⠏⠀⠀⠀⠀⠀⠀⢾⣅⠶⣿⣦⣭⣭⠼⠷⡄⠤⠤⠤⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+    "⡜⡛⡂⡀⠀⠀⠘⢿⣿⡷⣟⣯⣋⢖⡿⠽⠏⠶⡆⠀⠀⣠⣤⣀⣀⣚⣳⣜⢋⡿⣦⣀⠀⠊⠂⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+    "⠉⠛⠶⠴⣠⣀⠀⠀⠀⠉⠉⢛⠻⠿⢶⣛⡎⡩⢿⣐⣾⠓⣡⢀⣬⡩⣩⣙⠄⢊⡽⣻⢶⡀⠁⠳⡄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+    "⠀⠀⠀⠀⠀⠉⠂⠊⢧⣦⡞⢋⣤⠄⠀⢿⣮⠵⡘⢿⡟⣵⣺⣿⠟⠓⣿⠾⣟⣾⣾⣽⣳⣟⣦⠈⡚⢄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+    "⠀⠀⠀⠀⠀⠀⠀⠂⠀⠀⢠⠛⡇⢰⡄⠈⣷⣯⢱⠘⣮⣯⡟⠁⢸⣧⢹⣶⠀⠀⠉⠛⢻⣯⣽⣿⠈⠊⢣⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+    "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠔⠁⠀⢸⡟⠁⠀⠹⣿⣹⣲⣿⡿⠁⠹⣦⠿⡍⠙⠗⠒⠦⣤⢀⡀⢉⠉⠀⠀⡓⢧⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+    "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⠜⠁⢡⠂⠀⠀⣿⣷⣿⡯⠀⠠⣠⡟⡄⠙⡀⠈⠂⠀⠀⠈⠉⠒⠢⠬⠴⠤⠛⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+    "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠔⠁⠀⠀⠀⢳⡀⠀⠘⢿⡟⠁⠀⣸⠏⠀⠀⡀⠑⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+    "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣏⠀⠀⠀⠀⢀⣰⠏⠀⠀⠀⠀⠀⠈⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+    "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠸⡄⠀⠀⠀⢢⠏⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+    "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠳⣆⡆⠞⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀"
+  ];
+  var artN = 0;
+  function brailleArt() {
+    var id = "bg" + (artN++), d = "";
+    var DOTS = [[0, 0, 1], [0, 1, 2], [0, 2, 4], [1, 0, 8], [1, 1, 16], [1, 2, 32], [0, 3, 64], [1, 3, 128]];
+    BRAILLE.forEach(function (line, y) {
+      Array.from(line).forEach(function (ch, x) {
+        var bits = ch.codePointAt(0) - 0x2800;
+        if (bits <= 0 || bits > 255) return;
+        DOTS.forEach(function (k) {
+          if (bits & k[2]) d += "M" + (x * 2 + k[0] + 0.5) + " " + (y * 4 + k[1] + 0.5) + "h0.01";
+        });
+      });
+    });
+    var W = BRAILLE[0].length * 2, H = BRAILLE.length * 4;
+    return '<svg class="braille" viewBox="0 0 ' + W + " " + H + '" aria-hidden="true"><defs><linearGradient id="' + id +
+      '" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="' + W + '" y2="' + H +
+      '"><stop offset="0" style="stop-color:var(--duo-a)"/><stop offset="0.5" style="stop-color:var(--duo-m)"/><stop offset="1" style="stop-color:var(--duo-b)"/></linearGradient></defs>' +
+      '<path d="' + d + '" fill="none" stroke="url(#' + id + ')" stroke-width="0.9" stroke-linecap="round"/></svg>';
+  }
+
+  var THEMES = ["holo", "pearl", "neon"];
+  var FILES = ["projects/", "experience.log", "skills.txt", "contact.md"];
+
+  var PROJECTS = [
+    {
+      id: "deskpet", tint: "#f2a7c3", title: "Offline AI desk pet",
+      sum: "Cardputer pet with a tiny on-device language model, a mood engine and swappable personality packs.",
+      links: ["code|https://github.com/elnukk/deskpet"],
+      note: "Built on cardputer-ai by REZOR (MIT), which provides the inference engine, tokenizer and chat model. The speed fixes, mood engine and packs are my layer on top.",
+      problem: [
+        "Tiny devices can run a chatbot, but it feels like a chatbot, not a pet.",
+        "The Cardputer ADV has ~512 KB of RAM, 8 MB of flash and no internet. The model is ~8M parameters, squeezed to 4-bit and streamed from flash at 4-5 tokens/s.",
+        "Reading one message took ~10 s. Pets don’t make you wait."
+      ],
+      how: [
+        "Keep the KV cache between messages and only process the new tokens.",
+        "Skip the next-word guessing while reading my message (the words are already known).",
+        "Mood engine in plain rules (shaken = dizzy, alone 30 min = sleepy), because the model is bad at picking moods.",
+        "Mood + event go into the reply cue (“Bot sleepy alone:”). Retrained the model so the cue steers what it says, and the pet speaks up by itself after an event.",
+        "Personality in 3 layers: behavior packs (JSON), persona tags, voice packs (retrained dialogue)."
+      ],
+      impact: [
+        "Reading a message went from 10.6 s to 1.7 s, and about a third faster per token.",
+        "15 moods and 21 events, with light, IR, dock switch and magnet sensors planned.",
+        "Fully offline. Nothing leaves the device.",
+        "Next: animated face, chirps and a retro-robot voice (SAM)."
+      ]
+    },
+    {
+      id: "tellable", tint: "#9bf5c8", title: "Robot dog that carries family voices",
+      sum: "Pupper brings family voice messages to an older relative, and she decides what it hears, says and shares.",
+      links: ["code|https://github.com/elnukk/pupper-tellable"],
+      problem: [
+        "Families want to reach an older relative who lives far away, but she should stay in charge of what she hears, says and shares.",
+        "An LLM in a robot, next to an elder, reading family-written text and room audio: injection and consent risks are real."
+      ],
+      how: [
+        "Family: mobile web app (Next.js, Supabase) to send voice messages and questions.",
+        "Her: voice only, no screen, no account. Pupper (Raspberry Pi + Gemini Live) offers each message and she says yes, not now or no.",
+        "Policy gate: Gemini only proposes a tool call. Deterministic code decides allow, deny or ask her. Default deny.",
+        "Consent comes from her words, not the model. A parser turns her yes into a one-use token that expires in 2 min.",
+        "Plays only her real recordings. Never invents a story.",
+        "Outbound-only robot, row-level security, append-only audit log with no message content."
+      ],
+      impact: [
+        "Red team: 16/16 attacks work with the gate off, 0/16 with it on.",
+        "1 of 36 legit flows wrongly denied (a deliberate trade-off).",
+        "112 rule test vectors and 46 database checks. Working prototype, mostly tested in simulation.",
+        "Submitted to the Stanford Longevity Design Challenge (Social Connection).",
+        "Still to do: red team with live Gemini, on-robot voice consent test."
+      ]
+    },
+    {
+      id: "pupperttt", tint: "#ffc48a", title: "Pupper Tic-Tac-Toe",
+      sum: "A quadruped robot that plays tic-tac-toe with you on a paper board and stamps its own X. Stanford CS 123.",
+      links: ["demo|https://elnukk.github.io/pupperttt/", "video|https://www.youtube.com/watch?v=MyzNgLuVGsI", "code|https://github.com/elnukk/pupper-tictactoe"],
+      note: "Stanford CS 123 team project with Malak Halabya, Tiffany Zhang and Itai Reingold-Nutman.",
+      problem: [
+        "Loneliness is common, worst for people who live alone. A pet helps, but not everyone can keep one, and a screen isn’t someone to do things with.",
+        "Games are easy social glue: turns, talk, teasing. Make it physical, so you play with the robot instead of watching it."
+      ],
+      how: [
+        "Gemini Live only talks. Game code on the robot reads the board, picks the move (minimax) and runs the stamping trip.",
+        "Belly camera (~60 px/cm) reads a printed board: ArUco markers, Hough lines, solvePnP for pose. X vs O comes from a stroke test, so shadows and grid lines don’t fool it.",
+        "Trained a new walking policy in pupper-mjlab (lift gait + velocity estimator) for centimetre-sized steps.",
+        "17 mm stamp under the chest. Crouch for 2 s to stamp.",
+        "Gemini never starts the walk. The app does, 0.4 s after the announcement. When Gemini called the tool itself, it fired early or twice."
+      ],
+      impact: [
+        "Stamps land within 1.5 cm of the cell centre (a cell tolerates ~2.9 cm).",
+        "Forward moves repeat to within 0.4 cm.",
+        "3 difficulty levels. Cheers when it wins, good sport when it loses. Say “stop” any time to cancel."
+      ]
+    },
+    {
+      id: "planet", tint: "#9fd3e6", title: "Planet Centinela: satellite analysis, no coding",
+      sum: "Turns plain-language conservation goals into runnable satellite-analysis notebooks.",
+      links: ["project|https://planet-agent.vercel.app/", "example workflow|https://planet-agent.vercel.app/workflow/j97e37qb7dvfzzs5zpdkfbrbz187yvka"],
+      note: "Built by a student team in Stanford’s CS + Social Good Studio (CS51/52), working with the Project Centinela team at Planet Labs.",
+      problem: [
+        "Planet gives conservation orgs free satellite data for 50 biodiversity hotspots. For most teams it sits behind APIs and docs written for engineers.",
+        "Ecologists know what they want to learn. They shouldn’t have to become software engineers.",
+        "Surveys and interviews: steep learning curve, short projects, no time to learn a platform."
+      ],
+      how: [
+        "Three prototypes: block coding (too complex), a chatbot (people treated it like ChatGPT, messy results), then a structured questionnaire.",
+        "Fixed intake questions, then Claude writes 3-5 tailored follow-ups.",
+        "FastAPI + DSPy ReAct agent: plan, retrieve, write code. Steps run in parallel.",
+        "Code is grounded in Planet’s own Jupyter notebooks with multi-pass retrieval, to cut hallucination.",
+        "Product-aware: no steps that need bands the sensor doesn’t have.",
+        "Next.js + Convex for live updates, E2B sandboxes so notebooks run in the browser. Export to Gist/Colab."
+      ],
+      impact: [
+        "Shared with 50+ conservation organizations.",
+        "Presented to Planet leadership and partners.",
+        "The workflow-saving approach was adopted into a feature now in beta in Planet’s own product."
+      ]
+    },
+    {
+      id: "mcpbench", tint: "#9db9e6", title: "Testing library for MCP servers",
+      sum: "Run a prompt N times, check which tool Claude calls, get a hit rate. Diagnose and diff the failures.",
+      links: ["code|https://github.com/elnukk/mcpbench"],
+      problem: [
+        "MCP developers write tool descriptions blind and find out in production.",
+        "Example: user says “search for issues”, Claude calls list_issues, because the two descriptions overlap."
+      ],
+      how: [
+        "Write a prompt, declare the tool you expect, run it N times, get a hit rate with a 95% confidence interval.",
+        "--diagnose: Claude explains why tools get confused and suggests a better description.",
+        "Snapshots + diff: before/after hit rates, flags changes that could be noise, flags token and latency creep.",
+        "Non-zero exit code on failures and regressions, so it drops into CI.",
+        "Also tests restraint: prompts that should call nothing, and distractor tools that must not be called."
+      ],
+      impact: [
+        "Run on GitHub’s official MCP server: “search for open issues” called list_issues 5/5 times. Diagnosis: overlapping descriptions.",
+        "Open source, on PyPI (pip install toolbench-mcp).",
+        "Confidence intervals show when N is too small, so noisy runs don’t fool you."
+      ]
+    },
+    {
+      id: "chatlab", tint: "#fff0a8", title: "Chatbot experiments inside Qualtrics",
+      sum: "Researchers embed AI chatbots in surveys, personalize them from survey data and export the conversations.",
+      links: ["site|https://www.chat2survey.com/"],
+      problem: [
+        "Researchers want chatbot experiments inside their surveys, but would have to build and host a chat app.",
+        "Each participant needs their own context, and the data has to come back clean."
+      ],
+      how: [
+        "Write a system prompt with {{variables}}. Any URL parameter fills them, including data piped from Qualtrics.",
+        "Embed with a short iframe snippet in a Qualtrics question.",
+        "OpenAI or Anthropic, bring your own key per experiment.",
+        "Message limits, seed messages and an allowed-origins lock.",
+        "Export conversations as CSV, JSON or JSONL.",
+        "Next.js, TypeScript, Supabase, Tailwind, SQL."
+      ],
+      impact: [
+        "18 studies, 1,873+ participants.",
+        "No-code: researchers set it up themselves."
+      ]
+    }
+  ];
+  var PNAMES = PROJECTS.map(function (p) { return p.id; });
+
+  var cmds = {
+    help: function () {
+      print('<span class="dim">Available commands</span>');
+      [
+        ["projects", "things I have built"],
+        ["project &lt;name&gt;", "open a project in a new window"],
+        ["experience", "research, teaching, internships"],
+        ["skills", "tools and languages"],
+        ["contact", "how to reach me"],
+        ["neofetch", "system info, portfolio edition"],
+        ["theme [name]", "holo | pearl | neon"],
+        ["ls / cat &lt;file&gt;", "browse like it is a filesystem"],
+        ["history / clear", "what you typed / wipe the screen"]
+      ].forEach(function (r) {
+        print('  <span class="acc" style="display:inline-block;min-width:22ch">' + r[0] + "</span>" + '<span class="dim">' + r[1] + "</span>");
+      });
+    },
+    projects: function () {
+      PROJECTS.forEach(function (p) {
+        print('<span class="mag">✦</span> <button class="lnk" data-open="' + p.id + '">' + p.id + '</button>  <span class="amb">' + p.title + '</span><span class="psum">' + p.sum + "</span>", "proj");
+      });
+      print('<span class="dim">Tap a name to open it in a new window, or run </span><span class="acc">project planet</span><span class="dim">.</span>');
+    },
+    project: function (args) {
+      var id = (args[0] || "").toLowerCase().replace(/^projects\//, "").replace(/\/$/, "");
+      if (!id) return print('usage: project &lt;name&gt;  <span class="dim">(' + PNAMES.join(", ") + ")</span>", "red");
+      var p = PROJECTS.filter(function (x) { return x.id === id; })[0];
+      if (!p) return print("project: no such project: " + esc(id), "red");
+      print('opening <span class="b">' + p.id + '</span> in a new window <span class="mag">✦</span>', "dim");
+      openProject(p);
+    },
+    open: function (args) { cmds.project(args); },
+    experience: function () {
+      print(kv("now", 'Research assistant, Stanford GSB AIM-Lab<span class="sub">NLP, LLM reasoning, memory and reliability; large evaluation pipelines.</span>'));
+      print(kv("teach", "Head TA, CS51/52: Designing/Implementing Social Impact Projects"));
+      print(kv("past", "ID.me — agentic AI platform with tool permissions and audit logging<br>Digital Green — full-stack for Farmer.Chat (1M+ users)"));
+      print(kv("next", "NVIDIA — NemoClaw"));
+    },
+    skills: function () {
+      print(kv("code", "Python, C/C++, TypeScript"));
+      print(kv("ai", "LLM evals, agents, MCP, agent frameworks (DSPy, Llama)"));
+      print(kv("hardware", "ESP32, Arduino, Raspberry Pi, Pupper, ROS 2"));
+      print(kv("infra", "FastAPI, Supabase, Docker"));
+      print(kv("human", "English, German, Turkish"));
+    },
+    contact: function () {
+      print(kv("email", link("elanu@stanford.edu|mailto:elanu@stanford.edu")));
+      print(kv("github", link("https://github.com/elnukk")));
+      print(kv("linkedin", link("https://www.linkedin.com/in/elanu-karakus/")));
+    },
+    neofetch: function () {
+      var info = '<div class="hero-text nf">' +
+        '<div><span class="ps">elanu</span><span class="dim">@</span><span class="ps">portfolio</span></div>' +
+        '<div class="dim">----------------</div>' +
+        kv("os", "Stanford CS, B.S. 2028") +
+        kv("shell", "zsh (it is actually a web page)") +
+        kv("uptime", "since the first Hello, World") +
+        kv("theme", root.getAttribute("data-skin") || "holo") +
+        "</div>";
+      print(brailleArt() + info, "hero");
+    },
+    ls: function () {
+      print(FILES.map(function (f) { return f.slice(-1) === "/" ? '<span class="acc b">' + f + "</span>" : f; }).join("   "));
+    },
+    cat: function (args) {
+      var f = (args[0] || "").replace(/\/$/, "");
+      var map = { "projects": "projects", "experience.log": "experience", "skills.txt": "skills", "contact.md": "contact" };
+      if (!f) return print("usage: cat &lt;file&gt;", "red");
+      if (f.indexOf("projects/") === 0) return cmds.project([f.slice(9)]);
+      if (map[f]) return cmds[map[f]]();
+      print("cat: " + esc(f) + ": No such file or directory", "red");
+    },
+    whoami: function () { print("a visitor with good taste"); },
+    sudo: function () { print("elanu is not in the sudoers file. This incident will be reported.", "red"); },
+    history: function () {
+      history.forEach(function (h, i) { print('<span class="dim">' + String(i + 1).padStart(3, " ") + "  </span>" + esc(h)); });
+    },
+    clear: function () { out.innerHTML = ""; },
+    theme: function (args) {
+      var t = (args[0] || "").toLowerCase();
+      if (!t) {
+        print('<span class="dim">usage: theme &lt;name&gt;</span>');
+        return print(THEMES.map(function (n) { return '<span class="acc">' + n + "</span>"; }).join("   "));
+      }
+      if (THEMES.indexOf(t) === -1) return print("theme: unknown theme " + esc(t), "red");
+      root.setAttribute("data-skin", t);
+      print('theme set to <span class="acc">' + t + "</span>");
+    }
+  };
+
+  function run(line) {
+    var raw = line.trim();
+    print('<span class="ps">elanu@portfolio</span><span class="dim">:</span><span class="cwd">~</span><span class="dim">$</span> ' + esc(line));
+    if (!raw) return;
+    history.push(raw); hIdx = history.length;
+    var parts = raw.split(/\s+/), name = parts[0].toLowerCase();
+    if (cmds.hasOwnProperty(name)) cmds[name](parts.slice(1));
+    else print("zsh: command not found: " + esc(name) + '. Try <span class="acc">help</span>.', "red");
+    toBottom();
+  }
+
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") { e.preventDefault(); var v = input.value; input.value = ""; run(v); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); if (hIdx > 0) { hIdx--; input.value = history[hIdx]; } }
+    else if (e.key === "ArrowDown") { e.preventDefault(); if (hIdx < history.length - 1) { hIdx++; input.value = history[hIdx]; } else { hIdx = history.length; input.value = ""; } }
+    else if (e.key === "Tab") {
+      e.preventDefault();
+      var val = input.value, parts = val.split(/\s+/), pool, last = parts[parts.length - 1].toLowerCase();
+      if (parts.length === 1) pool = Object.keys(cmds);
+      else if (parts[0] === "theme") pool = THEMES;
+      else if (parts[0] === "project" || parts[0] === "open") pool = PNAMES;
+      else if (parts[0] === "cat") pool = FILES;
+      else return;
+      var m = pool.filter(function (p) { return p.indexOf(last) === 0; });
+      if (m.length === 1) { parts[parts.length - 1] = m[0]; input.value = parts.join(" ") + (parts.length === 1 ? " " : ""); }
+      else if (m.length > 1) { print('<span class="dim">' + m.join("   ") + "</span>"); }
+    }
+    else if (e.key === "l" && e.ctrlKey) { e.preventDefault(); cmds.clear(); }
+  });
+
+  document.getElementById("chips").addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (b) { run(b.getAttribute("data-cmd")); input.focus({ preventScroll: true }); }
+  });
+  screen.addEventListener("click", function (e) {
+    if (e.target.closest("button, a")) return;
+    if (!window.getSelection().toString()) input.focus({ preventScroll: true });
+  });
+  input.addEventListener("focus", function () { setTimeout(toBottom, 250); });
+
+  // pop-out project windows
+  var zTop = 20, openWins = {}, nWin = 0;
+  var wide = window.matchMedia("(min-width: 700px)");
+  function front(w) { w.style.zIndex = ++zTop; }
+  function closeWin(id) {
+    var w = openWins[id];
+    if (!w) return;
+    w.remove(); delete openWins[id];
+    input.focus({ preventScroll: true });
+  }
+  function sec(name, items) {
+    return '<div class="ln sec"><span class="amb b"># ' + name + '</span></div>' +
+      items.map(function (b) { return '<div class="ln bul"><span class="mag">›</span> ' + b + '</div>'; }).join("");
+  }
+  function openProject(p) {
+    if (openWins[p.id]) { front(openWins[p.id]); return; }
+    var inner =
+      '<div class="ln block"><span class="ps">elanu@portfolio</span><span class="dim">:</span><span class="cwd">~/projects/' + p.id + '</span><span class="dim">$</span> cat README.md</div>' +
+      '<div class="ln"><span class="mag">✦</span> <span class="b">' + p.id + '</span>  <span class="amb">' + p.title + '</span></div>' +
+      '<div class="ln block">' + p.links.map(link).join("  ") + '</div>' +
+      (p.note ? '<div class="ln block dim">' + p.note + '</div>' : '') +
+      sec("problem", p.problem) + sec("how i built it", p.how) + sec("impact", p.impact);
+    var w = document.createElement("div");
+    w.className = "win";
+    w.style.setProperty("--tint", p.tint);
+    w.setAttribute("role", "dialog");
+    w.setAttribute("aria-label", p.id + " project");
+    w.innerHTML =
+      '<div class="bar"><span class="spark" aria-hidden="true">✦</span><span class="title">' + p.id + ': ~/projects</span><button class="x" aria-label="Close ' + p.id + ' window">✕</button></div>' +
+      '<div class="wbody">' + inner + '</div>';
+    document.body.appendChild(w);
+    front(w);
+    if (wide.matches) {
+      var n = nWin++ % 6, ww = w.offsetWidth;
+      var left = Math.min(Math.max(12, Math.round((window.innerWidth - ww) / 2) + 70 + n * 28), window.innerWidth - ww - 12);
+      w.style.left = Math.max(12, left) + "px";
+      w.style.top = (70 + n * 28) + "px";
+    }
+    var bar = w.querySelector(".bar"), drag = null;
+    bar.addEventListener("pointerdown", function (e) {
+      if (e.target.closest("button") || !wide.matches) return;
+      var r = w.getBoundingClientRect();
+      drag = { dx: e.clientX - r.left, dy: e.clientY - r.top };
+      bar.setPointerCapture(e.pointerId);
+    });
+    bar.addEventListener("pointermove", function (e) {
+      if (!drag) return;
+      w.style.left = Math.min(Math.max(8, e.clientX - drag.dx), window.innerWidth - w.offsetWidth - 8) + "px";
+      w.style.top = Math.min(Math.max(8, e.clientY - drag.dy), window.innerHeight - 48) + "px";
+    });
+    bar.addEventListener("pointerup", function () { drag = null; });
+    bar.addEventListener("pointercancel", function () { drag = null; });
+    w.addEventListener("pointerdown", function () { front(w); });
+    w.querySelector(".x").addEventListener("click", function () { closeWin(p.id); });
+    openWins[p.id] = w;
+  }
+  out.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-open]");
+    if (!b) return;
+    var id = b.getAttribute("data-open");
+    PROJECTS.forEach(function (p) { if (p.id === id) openProject(p); });
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    var top = null;
+    Object.keys(openWins).forEach(function (id) { if (!top || +openWins[id].style.zIndex > +openWins[top].style.zIndex) top = id; });
+    if (top) closeWin(top);
+  });
+
+  // boot sequence
+  var boot = [
+    '<span class="grn">[ ok ]</span> <span class="dim">reading disc</span> <span class="mag">✦</span>',
+    '<span class="grn">[ ok ]</span> <span class="dim">mounting /home/elanu</span>',
+    '<span class="grn">[ ok ]</span> <span class="dim">starting zsh</span>'
+  ];
+  function step(i) {
+    if (i < boot.length) { print(boot[i], "boot"); setTimeout(function () { step(i + 1); }, reduce ? 0 : 260); }
+    else {
+      print(brailleArt(), "hero boot");
+      print('Welcome. Type <span class="acc">help</span> to see what is here, or <span class="acc">projects</span> to jump in.', "boot block");
+      input.focus({ preventScroll: true });
+    }
+  }
+  step(0);
+})();
+</script>
+</body>
+</html>
